@@ -1,0 +1,11 @@
+{
+  "device_id": "shelf-01",
+  "event_id": "shelf-01-b1a2c3-0001",
+  "boot_id": "b1a2c3",
+  "seq": 1,
+  "device_ts": null,
+  "t_ms": 14250,
+  "delta_weight_g": 50.0,
+  "delta_count": 1,
+  "status": "normal"
+}
