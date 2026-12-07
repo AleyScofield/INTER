@@ -24,3 +24,18 @@ ORDER BY id DESC;
 ```
 
 Olaylardan stok hareketini hesaplamak gerekirse yalnızca `applied_to_stock = 1` satırlarını topla. Başlangıç stoku ayrıca hesaba katılır. Güncel stok soruları için doğrudan `products.current_stock` alanını kullan.
+
+
+## IEN entegrasyonu ve Text-to-SQL denemesi
+
+[IEN analiz deposu](https://github.com/songulyuksel/interdiciplinary_project), M5 ürünleri için CSV tabanlı EOQ, ROP ve Monte Carlo çalışmasını içerir. M5 `item_id` değerleri ile canlı rafın `product_id = 1` kaydı arasında eşleme tanımlanmamıştır. Simülasyonda envanter pozisyonu, eldeki stok ile yoldaki siparişlerin toplamıdır. CEN-1 `current_stock` alanı eldeki raf stoğunu gösterir.
+
+“Bu ürünün raf stoğu 3 adedin altında mı?” sorusunu [sentetik SQLite dosyası](smart_shelf_example.db) ile denemek için:
+
+```sql
+SELECT product_id, current_stock, current_stock < 3 AS low_stock
+FROM products
+WHERE product_id = 1;
+```
+
+Örnek dosyada sonuç `product_id = 1`, `current_stock = 1`, `low_stock = 1` olur. Buradaki 3 adet yalnızca sorgu örneğinin eşiğidir.
