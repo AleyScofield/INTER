@@ -1,0 +1,10 @@
+normal 201 {"applied_to_stock": true, "current_stock": 1, "duplicate": false, "event_id": "shelf-01-62e371-0001", "ok": true}
+uncertain 201 {"applied_to_stock": false, "current_stock": 1, "duplicate": false, "event_id": "shelf-01-62e371-0002", "ok": true}
+duplicate 200 {"applied_to_stock": true, "duplicate": true, "event_id": "shelf-01-62e371-0001", "ok": true}
+OK: dashboard HTTP 200, 2 new rows, stock 0 -> 1
+
+CEN-2 SmartShelfCore::toJson | native C++ serialization | local HTTP
+201 {"device_id":"shelf-01","event_id":"shelf-01-bdec082-0001","boot_id":"bdec082","seq":1,"device_ts":null,"t_ms":14250,"delta_weight_g":50.00,"delta_count":1,"status":"normal"}
+201 {"device_id":"shelf-01","event_id":"shelf-01-bdec082-0002","boot_id":"bdec082","seq":2,"device_ts":"2026-12-08T12:00:00Z","t_ms":16250,"delta_weight_g":-38.00,"delta_count":-1,"status":"uncertain"}
+200 {"device_id":"shelf-01","event_id":"shelf-01-bdec082-0001","boot_id":"bdec082","seq":1,"device_ts":null,"t_ms":14250,"delta_weight_g":50.00,"delta_count":1,"status":"normal"}
+OK: one stock increment, two persisted events
