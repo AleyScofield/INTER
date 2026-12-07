@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Shelf | CEN-1 Dashboard</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#172033;margin:0;padding:32px}
+main{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin-bottom:4px}.muted{color:#667085}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.card{background:white;border:1px solid #e4e7ec;border-radius:14px;padding:20px;box-shadow:0 2px 8px #1018280a}
+.value{font-size:30px;font-weight:700;margin-top:8px}button{border:0;background:#263b68;color:white;padding:10px 16px;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eaecf0;font-size:14px}th{background:#f9fafb}
+.pill{padding:4px 8px;border-radius:20px;background:#ecfdf3;color:#027a48}.uncertain{background:#fffaeb;color:#b54708}
+@media(max-width:650px){body{padding:16px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<div class="top"><div><h1>Smart Shelf</h1><div class="muted">CEN-1 · Yerel test paneli</div></div><button onclick="refresh()">Yenile</button></div>
+<div class="grid">
+<div class="card"><div class="muted">Mevcut stok</div><div class="value" id="stock">—</div><div class="muted">adet</div></div>
+<div class="card"><div class="muted">Ürün</div><div class="value" style="font-size:20px" id="product">—</div><div class="muted" id="weight">—</div></div>
+<div class="card"><div class="muted">Son olay durumu</div><div class="value" style="font-size:20px" id="last">Henüz olay yok</div><div class="muted">Son 50 olay listelenir</div></div>
+</div>
+<h2>Olay geçmişi</h2><table><thead><tr><th>Zaman (UTC)</th><th>Event ID</th><th>Değişim</th><th>Durum</th><th>Stoğa işlendi</th></tr></thead><tbody id="events"><tr><td colspan="5">Yükleniyor…</td></tr></tbody></table>
+<p class="muted">Not: Bu panel geliştirme/test amaçlıdır. Kimlik doğrulama ve kullanıcı yetkilendirmesi henüz eklenmemiştir.</p>
+</main>
+<script>
+async function refresh(){
+ const [s,e]=await Promise.all([fetch('/api/v1/stock'),fetch('/api/v1/events?limit=50')]);
+ const stock=await s.json(), events=await e.json();
+ document.getElementById('stock').textContent=stock.current_stock;
+ document.getElementById('product').textContent=stock.product_name;
+ document.getElementById('weight').textContent=stock.unit_weight_g+' g / adet (geçici)';
+ document.getElementById('last').textContent=events.length?events[0].status:'Henüz olay yok';
+ const rows = document.getElementById('events');
+ rows.replaceChildren();
+ if (!events.length) {
+  const cell = rows.insertRow().insertCell();
+  cell.colSpan = 5;
+  cell.textContent = 'Henüz olay alınmadı.';
+ }
+ for (const event of events) {
+  const row = rows.insertRow();
+  row.insertCell().textContent = event.device_ts ?? event.received_at + ' (sunucu)';
+  row.insertCell().textContent = event.event_id;
+  row.insertCell().textContent = (event.delta_count > 0 ? '+' : '') + event.delta_count + ' adet';
+  const status = document.createElement('span');
+  status.className = event.status === 'uncertain' ? 'pill uncertain' : 'pill';
+  status.textContent = event.status;
+  row.insertCell().append(status);
+  row.insertCell().textContent = event.applied_to_stock ? 'Evet' : 'Hayır';
+ }
+}
+refresh();setInterval(refresh,5000);
+</script></body></html>
